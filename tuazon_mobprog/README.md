@@ -17,3 +17,10 @@ Setting up the Flutter development environment, inspecting the initial project s
 * **Runtime Verification:** After launching the build on `SM A176B`, I verified proper execution by monitoring the VS Code Debug Console for clean build output and confirming that `"Hello World!"` rendered accurately on the device screen without runtime errors.
 
 Overall, diagnosing build logs and running the initial widget tree clarified how Flutter interacts with Gradle, the Android SDK/NDK toolchain, and ADB. For future mobile development activities, I will keep workspaces in local, non-cloud-synced directories, verify SDK/NDK versions beforehand, and maintain modular widget structures.
+
+
+## Lab Activity 1: Discussion
+
+To integrate images into `newsfeed_card.dart` and make them render dynamically depending on whether a post contains an image, I updated the `NewsFeedCard` widget to accept a boolean flag (`hasImage`, defaulting to `false`) along with an optional `imagePath` string parameter (`final String? imagePath`).
+
+Inside the card's `Column` layout, I used conditional rendering (`if (widget.hasImage && widget.imagePath != null)`) to display an `Image.asset` widget wrapped inside a `ClipRRect` (with `fit: BoxFit.cover` and `width: double.infinity` for clean responsive sizing). When `hasImage` is `false` or no `imagePath` is provided, the widget falls back to `const SizedBox.shrink()`, ensuring text-only posts collapse cleanly without leaving empty whitespace.
