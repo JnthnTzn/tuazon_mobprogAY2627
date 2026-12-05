@@ -3,31 +3,31 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
 import 'custom_font.dart';
 
-class NewsFeedCard extends StatefulWidget {
+class PostCard extends StatefulWidget {
   final String userName;
   final String postContent;
   final String date;
   final int numOfLikes;
   final bool hasImage;
-  final String? imagePath;
-  final String? profileImagePath;
+  final String? imageUrl;
+  final String? profileImageUrl;
 
-  const NewsFeedCard({
+  const PostCard({
     super.key,
     required this.userName,
     required this.postContent,
     this.numOfLikes = 0,
     this.hasImage = false,
     required this.date,
-    this.imagePath,
-    this.profileImagePath,
+    this.imageUrl,
+    this.profileImageUrl,
   });
 
   @override
-  State<NewsFeedCard> createState() => _NewsFeedCardState();
+  State<PostCard> createState() => _PostCardState();
 }
 
-class _NewsFeedCardState extends State<NewsFeedCard> {
+class _PostCardState extends State<PostCard> {
   late int _likes;
   bool _isLiked = false;
   bool _isCommenting = false;
@@ -52,8 +52,52 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
     });
   }
 
+  bool _isNetworkUrl(String path) {
+    return path.startsWith('http://') || path.startsWith('https://');
+  }
+
+  ImageProvider? _getAvatarProvider(String? path) {
+    if (path == null || path.trim().isEmpty) return null;
+    return _isNetworkUrl(path) ? NetworkImage(path) : AssetImage(path);
+  }
+
+  Widget _buildPostImage(String path) {
+    if (_isNetworkUrl(path)) {
+      return Image.network(
+        path,
+        width: double.infinity,
+        height: ScreenUtil().setHeight(200),
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => Container(
+          height: ScreenUtil().setHeight(150),
+          color: Colors.grey[200],
+          alignment: Alignment.center,
+          child: const Icon(Icons.broken_image, color: Colors.grey, size: 40),
+        ),
+      );
+    }
+    return Image.asset(
+      path,
+      width: double.infinity,
+      height: ScreenUtil().setHeight(200),
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => Container(
+        height: ScreenUtil().setHeight(150),
+        color: Colors.grey[200],
+        alignment: Alignment.center,
+        child: const Icon(Icons.broken_image, color: Colors.grey, size: 40),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final avatarProvider = _getAvatarProvider(widget.profileImageUrl);
+    final hasValidImage =
+        (widget.hasImage || (widget.imageUrl != null && widget.imageUrl!.trim().isNotEmpty)) &&
+            widget.imageUrl != null &&
+            widget.imageUrl!.trim().isNotEmpty;
+
     return Card(
       margin: EdgeInsets.all(ScreenUtil().setSp(10)),
       child: Padding(
@@ -61,23 +105,18 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header Row with User Profile Avatar (Enhancement 2)
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 CircleAvatar(
                   radius: ScreenUtil().setSp(18),
                   backgroundColor: FB_LIGHT_PRIMARY,
-                  backgroundImage: widget.profileImagePath != null
-                      ? AssetImage(widget.profileImagePath!)
-                      : null,
-                  child: widget.profileImagePath == null
+                  backgroundImage: avatarProvider,
+                  child: avatarProvider == null
                       ? const Icon(Icons.person, color: Colors.white)
                       : null,
                 ),
-                SizedBox(
-                  width: ScreenUtil().setWidth(10),
-                ),
+                SizedBox(width: ScreenUtil().setWidth(10)),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -88,17 +127,13 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
                       fontWeight: FontWeight.bold,
                     ),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         CustomFont(
                           text: widget.date,
                           fontSize: ScreenUtil().setSp(12),
                           color: Colors.grey,
                         ),
-                        SizedBox(
-                          width: ScreenUtil().setWidth(3),
-                        ),
+                        SizedBox(width: ScreenUtil().setWidth(3)),
                         Icon(
                           Icons.public,
                           color: Colors.grey,
@@ -113,32 +148,20 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
               ],
             ),
             SizedBox(height: ScreenUtil().setHeight(8)),
-
-            // Post Content
             CustomFont(
               text: widget.postContent,
               fontSize: ScreenUtil().setSp(12),
               color: Colors.black,
             ),
             SizedBox(height: ScreenUtil().setHeight(8)),
-
-            // Dynamic Image Widget (Enhancement 1)
-            if (widget.hasImage && widget.imagePath != null)
+            if (hasValidImage)
               ClipRRect(
                 borderRadius: BorderRadius.circular(ScreenUtil().setSp(8)),
-                child: Image.asset(
-                  widget.imagePath!,
-                  width: double.infinity,
-                  height: ScreenUtil().setHeight(200),
-                  fit: BoxFit.cover,
-                ),
+                child: _buildPostImage(widget.imageUrl!),
               )
             else
               const SizedBox.shrink(),
-
             SizedBox(height: ScreenUtil().setHeight(5)),
-
-            // Interactive Like, Comment, Share Buttons (Enhancement 3)
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -185,24 +208,18 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
                 ),
               ],
             ),
-
-            // Comment Row with Avatar & Interactive Input (Enhancement 2 & 3)
             Row(
               children: [
                 CircleAvatar(
                   radius: ScreenUtil().setSp(14),
                   backgroundColor: FB_LIGHT_PRIMARY,
-                  backgroundImage: widget.profileImagePath != null
-                      ? AssetImage(widget.profileImagePath!)
-                      : null,
-                  child: widget.profileImagePath == null
+                  backgroundImage: avatarProvider,
+                  child: avatarProvider == null
                       ? Icon(Icons.person,
                           color: Colors.white, size: ScreenUtil().setSp(16))
                       : null,
                 ),
-                SizedBox(
-                  width: ScreenUtil().setWidth(10),
-                ),
+                SizedBox(width: ScreenUtil().setWidth(10)),
                 Expanded(
                   child: Container(
                     padding: EdgeInsets.symmetric(
@@ -235,9 +252,7 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
                 ),
               ],
             ),
-            SizedBox(
-              height: ScreenUtil().setHeight(10),
-            ),
+            SizedBox(height: ScreenUtil().setHeight(10)),
             CustomFont(
               text: 'View comments',
               fontSize: ScreenUtil().setSp(12),

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
 import '../screens/newsfeed_screen.dart';
 import '../screens/notification_screen.dart';
+import '../screens/profile_screen.dart';
 import '../widgets/custom_font.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -16,12 +17,17 @@ class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   final PageController _pageController = PageController();
 
-  // Enhancement 2 & 4: Dynamic AppBar titles + Custom App Name
   final List<String> _titles = [
     'AutoHub',
     'Notifications',
-    'Profile',
+    'Jonathan Tuazon',
   ];
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,35 +46,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: PageView(
         controller: _pageController,
-        children: <Widget>[
-          const NewsFeedScreen(),
-          const NotificationScreen(),
-          // 3rd Tab Screen (Profile)
-          Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                CircleAvatar(
-                  radius: ScreenUtil().setSp(45),
-                  backgroundColor: FB_LIGHT_PRIMARY,
-                  backgroundImage:
-                      const AssetImage('assets/images/HondaNSX.jpg'),
-                ),
-                SizedBox(height: ScreenUtil().setHeight(12)),
-                CustomFont(
-                  text: 'Jonathan Tuazon',
-                  fontSize: ScreenUtil().setSp(20),
-                  color: FB_DARK_PRIMARY,
-                  fontWeight: FontWeight.bold,
-                ),
-                CustomFont(
-                  text: 'BSIT-MWA • INF246',
-                  fontSize: ScreenUtil().setSp(14),
-                  color: FB_SECONDARY,
-                ),
-              ],
-            ),
-          ),
+        children: const <Widget>[
+          NewsFeedScreen(),
+          NotificationScreen(),
+          ProfileScreen(),
         ],
         onPageChanged: (page) {
           setState(() {
@@ -76,7 +57,6 @@ class _HomeScreenState extends State<HomeScreen> {
           });
         },
       ),
-      // Enhancement 3: 3 BottomNavigationBarItems
       bottomNavigationBar: BottomNavigationBar(
         showSelectedLabels: false,
         showUnselectedLabels: false,
